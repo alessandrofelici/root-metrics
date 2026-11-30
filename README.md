@@ -122,7 +122,38 @@ Notes:
 
 - The example fixtures are **not** imported into Supabase. The game list starts empty and fills as the board uploads.
 - Vercel's install also tries to build `better-sqlite3`, which only the local server uses. It is an optional dependency, so a failure there does not fail the deploy.
-- Free Supabase projects pause after about a week without database activity. Opening the site counts. A paused project can be resumed from the Supabase dashboard; until then the pages and the upload return errors, and the board keeps its result and retries.
+- Free Supabase projects pause after about a week without database activity. Opening the site counts, and a scheduled job in the database opens it every 6 hours (see [Keeping the free project awake](#keeping-the-free-project-awake)). A paused project can be resumed from the Supabase dashboard; until then the pages and the upload return errors, and the board keeps its result and retries.
+
+### Keeping the free project awake
+
+Supabase pauses a free project after about a week without requests to its database, and nothing running inside a paused project can wake it. The hosted project has two Supabase Cron jobs for this. They are not in `supabase/migrations`, because they name the production URL and `supabase start` would run them locally too. After rebuilding the project, run this in the **SQL Editor**:
+
+```sql
+create extension if not exists pg_cron with schema pg_catalog;
+create extension if not exists pg_net with schema extensions;
+grant usage on schema cron to postgres;
+grant all privileges on all tables in schema cron to postgres;
+
+-- Every 6 hours, load the home page. The function reads `results` through the Data API,
+-- so each run is a real API request that ends in a database query. No key is stored here.
+select cron.schedule('keepalive', '17 */6 * * *',
+  $$ select net.http_get(url := 'https://root-metrics.vercel.app/', timeout_milliseconds := 20000); $$);
+
+-- Ten minutes later, fail if that request got no 200: the run shows as failed in
+-- cron.job_run_details and as an ERROR in the Postgres logs.
+select cron.schedule('keepalive-check', '27 */6 * * *',
+  $$ do $chk$ begin
+       if not exists (select 1 from net._http_response
+                      where created > now() - interval '15 minutes' and status_code = 200) then
+         raise exception 'keepalive: no 200 from https://root-metrics.vercel.app/ in the last 15 minutes';
+       end if;
+     end $chk$; $$);
+```
+
+- **Why the site and not the Data API directly:** the browser keys can't read `results` (row level security, no policies), so a request with the publishable key would only get a permission error. Loading the page makes the function query the table with its server key, the same as a visitor. If the app's URL changes, update the job.
+- **Check:** `select status, start_time from cron.job_run_details order by start_time desc limit 5;` and `select status_code, created from net._http_response order by created desc limit 5;` (responses are kept for 6 hours).
+- **Remove:** `select cron.unschedule('keepalive'); select cron.unschedule('keepalive-check');`
+- If Supabase still emails that the project is about to be paused, the job isn't enough. The only guaranteed fix is a paid plan, since paid projects never pause.
 
 ### Running against a local Supabase
 
