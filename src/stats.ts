@@ -75,9 +75,10 @@ export interface SeatStats { seat: number; games: number; avgTurnMs: number; win
 
 export function seatStats(games: GameFacts[]): SeatStats[] {
   const out: SeatStats[] = [];
-  for (let seat = 1; seat <= 5; seat++) {
-    const ps = games.flatMap((g) => g.players.filter((p) => p.seat === seat).map((p) => p));
-    if (ps.length === 0) continue;
+  // Seats come from the data, so a wider contract never drops one from the table.
+  const seats = [...new Set(games.flatMap((g) => g.players.map((p) => p.seat)))].sort((a, b) => a - b);
+  for (const seat of seats) {
+    const ps = games.flatMap((g) => g.players.filter((p) => p.seat === seat));
     out.push({ seat, games: ps.length, avgTurnMs: mean(ps.flatMap((p) => p.countedTurnsMs)), wins: ps.filter((p) => p.won === true).length, decided: ps.filter((p) => p.won !== null).length });
   }
   return out;
