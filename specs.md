@@ -12,7 +12,7 @@
 ## What this is
 
 **rootclock** is firmware for a FreeWili OG, a handheld dev board with an LCD and five
-buttons. It is a chess-clock-style turn timer for 3–4 players of the board game Root.
+buttons. It is a chess-clock-style turn timer for 3–5 players of the board game Root.
 
 After a game, the device will send one **game result** to a phone. The result carries each
 player's nickname, faction, total time and the duration of every turn. The device sends it
@@ -100,7 +100,7 @@ If something seems to need one of these, stop and ask the user rather than inven
 ### Field rules
 
 - All durations are **integer milliseconds**. Paused time is excluded everywhere.
-- `players` lists only seats that took at least one turn, in seat order (1–4).
+- `players` lists only seats that took at least one turn, in seat order (1–5).
 - `turns_ms` is ordered oldest first. If a player has more than 128 turns, the extra time is
   added into the last element and `turns_truncated` is `true`.
 - The following hold by construction. A receiver should *warn*, not reject, if they fail:
@@ -163,13 +163,13 @@ If something seems to need one of these, stop and ask the user rather than inven
     "players": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 4,
+      "maxItems": 5,
       "items": {
         "type": "object",
         "required": ["seat", "nickname", "faction", "total_ms", "turns_ms",
                      "turns_truncated"],
         "properties": {
-          "seat":            { "type": "integer", "minimum": 1, "maximum": 4 },
+          "seat":            { "type": "integer", "minimum": 1, "maximum": 5 },
           "nickname":        { "type": "string", "minLength": 1 },
           "faction":         { "type": "string", "minLength": 1 },
           "total_ms":        { "type": "integer", "minimum": 0 },

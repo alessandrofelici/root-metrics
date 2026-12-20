@@ -78,7 +78,7 @@ describe("parseGameResult", () => {
   it.each([
     ["non-integer duration", (d: any) => (d.players[0].turns_ms[0] = 1.5), /players\[0\]\.turns_ms\[0\]/],
     ["negative duration", (d: any) => (d.global_ms = -1), /global_ms/],
-    ["seat out of range", (d: any) => (d.players[0].seat = 5), /players\[0\]\.seat/],
+    ["seat out of range", (d: any) => (d.players[0].seat = 6), /players\[0\]\.seat/],
     ["empty players", (d: any) => (d.players = []), /players/],
     ["too many players", (d: any) => d.players.push(...d.players), /players/],
     ["empty turns_ms", (d: any) => (d.players[0].turns_ms = []), /turns_ms/],

@@ -50,6 +50,17 @@ describe("edge-case fixtures", () => {
     expect(html).not.toMatch(/NaN/);
   });
 
+  it("5 players: stores, renders every player, and seat 5 shows in the Seats table", async () => {
+    const r = load("five-player.json");
+    await store.save(r);
+    const html = await page(r.game_id);
+    for (const name of ["Jacob", "Alex", "Ahmed", "Lorenzo", "Marta"]) expect(html).toContain(`>${name}<`);
+    expect(bars(html)).toHaveLength(10);
+    const stats = await (await createApp(store).request("/stats/games")).text();
+    expect(stats).toContain('<th scope="row">5</th>');
+    expect(stats).toContain("Seat 5 has won 1 of 1"); // the last turn was seat 5's
+  });
+
   it("turns_truncated: notes it, dashes the folded last turn, never flags it over, winner NULL", async () => {
     const r = load("truncated.json");
     expect(r.players[0]!.turns_truncated).toBe(true);
