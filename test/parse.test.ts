@@ -80,7 +80,7 @@ describe("parseGameResult", () => {
     ["negative duration", (d: any) => (d.global_ms = -1), /global_ms/],
     ["seat out of range", (d: any) => (d.players[0].seat = 6), /players\[0\]\.seat/],
     ["empty players", (d: any) => (d.players = []), /players/],
-    ["too many players", (d: any) => d.players.push(...d.players), /players/],
+    ["too many players", (d: any) => (d.players = Array.from({ length: 6 }, (_, i) => ({ ...d.players[0], seat: (i % 5) + 1 }))), /players: /],
     ["empty turns_ms", (d: any) => (d.players[0].turns_ms = []), /turns_ms/],
     ["too many turns", (d: any) => (d.players[0].turns_ms = Array(129).fill(0)), /turns_ms/],
     ["bad app_version", (d: any) => (d.device.app_version = "1"), /device\.app_version/],
