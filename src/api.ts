@@ -16,7 +16,7 @@ import { bodyLimit } from "hono/body-limit";
 import { parseGameResult } from "./parse.js";
 import type { ResultStore } from "./types.js";
 
-/** The worst-case v1 result (4 players x 128 turns) is about 4.7 KB; this leaves headroom. */
+/** The worst-case v1 result (5 players x 128 turns) is about 4.9 KB; this leaves headroom. */
 export const MAX_BODY_BYTES = 64 * 1024;
 
 function sameSecret(given: string, expected: string): boolean {

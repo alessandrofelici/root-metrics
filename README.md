@@ -170,7 +170,7 @@ SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SECRET_KEY=<secret key> INGEST_TOKE
 ## Test fixtures
 
 - `fixtures/`: the two example games from `specs.md`. The app imports these at startup.
-- `test/fixtures/`: edge cases at the contract's limits, used only by tests: 4 players × 128 turns (about 4 KB compact), `turns_truncated: true`, a single-turn player, and an unknown faction with unusual nicknames.
+- `test/fixtures/`: edge cases at the contract's limits, used only by tests: 4 and 5 players × 128 turns (about 4 and 4.9 KB compact), a 5-player game, `turns_truncated: true`, a single-turn player, and an unknown faction with unusual nicknames.
 
 ## Running
 
