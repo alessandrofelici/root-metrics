@@ -75,7 +75,7 @@ export interface SeatStats { seat: number; games: number; avgTurnMs: number; win
 
 export function seatStats(games: GameFacts[]): SeatStats[] {
   const out: SeatStats[] = [];
-  for (let seat = 1; seat <= 4; seat++) {
+  for (let seat = 1; seat <= 5; seat++) {
     const ps = games.flatMap((g) => g.players.filter((p) => p.seat === seat).map((p) => p));
     if (ps.length === 0) continue;
     out.push({ seat, games: ps.length, avgTurnMs: mean(ps.flatMap((p) => p.countedTurnsMs)), wins: ps.filter((p) => p.won === true).length, decided: ps.filter((p) => p.won !== null).length });

@@ -39,15 +39,26 @@ describe("edge-case fixtures", () => {
     for (const f of fs.readdirSync(DIR).filter((f) => f.endsWith(".json"))) load(f);
   });
 
-  it("4 players × 128 turns: under 5 KB, stores and renders all 512 turns", async () => {
-    expect(Buffer.byteLength(raw("max-4x128.json").trim())).toBeLessThan(5 * 1024);
-    const r = load("max-4x128.json");
-    expect(r.players.map((p) => p.turns_ms.length)).toEqual([128, 128, 128, 128]);
+  it("5 players × 128 turns: under 5 KB, stores and renders all 640 turns", async () => {
+    expect(Buffer.byteLength(raw("max-5x128.json").trim())).toBeLessThan(5 * 1024);
+    const r = load("max-5x128.json");
+    expect(r.players.map((p) => p.turns_ms.length)).toEqual([128, 128, 128, 128, 128]);
     await store.save(r);
     expect((await store.get(r.game_id))!.result).toEqual(r);
     const html = await page(r.game_id);
-    expect(bars(html)).toHaveLength(512);
+    expect(bars(html)).toHaveLength(640);
     expect(html).not.toMatch(/NaN/);
+  });
+
+  it("5 players: stores, renders every player, and seat 5 shows in the Seats table", async () => {
+    const r = load("five-player.json");
+    await store.save(r);
+    const html = await page(r.game_id);
+    for (const name of ["Jacob", "Alex", "Ahmed", "Lorenzo", "Marta"]) expect(html).toContain(`>${name}<`);
+    expect(bars(html)).toHaveLength(10);
+    const stats = await (await createApp(store).request("/stats/games")).text();
+    expect(stats).toContain('<th scope="row">5</th>');
+    expect(stats).toContain("Seat 5 has won 1 of 1"); // the last turn was seat 5's
   });
 
   it("turns_truncated: notes it, dashes the folded last turn, never flags it over, winner NULL", async () => {

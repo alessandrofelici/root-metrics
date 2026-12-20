@@ -12,7 +12,7 @@ const DeviceSchema = z.object({
 });
 
 const PlayerSchema = z.object({
-  seat: z.int().min(1).max(4),
+  seat: z.int().min(1).max(5),
   nickname: z.string().min(1),
   faction: z.string().min(1),
   total_ms: z.int().min(0),
@@ -28,7 +28,7 @@ const GameResultSchema = z.object({
   ended_at: z.string().nullable(),
   turn_limit_ms: z.int().min(1).nullable(),
   global_ms: z.int().min(0),
-  players: z.array(PlayerSchema).min(1).max(4),
+  players: z.array(PlayerSchema).min(1).max(5),
 });
 
 function formatPath(path: ReadonlyArray<PropertyKey>): string {

@@ -7,7 +7,7 @@ export interface Device {
 }
 
 export interface Player {
-  seat: number; // 1..4
+  seat: number; // 1..5
   nickname: string; // open string
   faction: string; // open string; see factions table
   total_ms: number;
@@ -23,7 +23,7 @@ export interface GameResult {
   ended_at: string | null; // ISO 8601 local, no offset
   turn_limit_ms: number | null;
   global_ms: number;
-  players: Player[]; // 1..4
+  players: Player[]; // 1..5
 }
 
 export type ParseOutcome =
